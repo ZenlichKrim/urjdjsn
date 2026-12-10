@@ -34,12 +34,38 @@ val downloadEngineAssets by tasks.registering {
             val target = assetsDir.resolve(name)
             if (!target.exists() || target.length() == 0L) {
                 target.parentFile.mkdirs()
-                val url = when (name) {
-                    "chess.min.js" -> "https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"
-                    else -> "https://cdn.jsdelivr.net/npm/stockfish@19.0.1/bin/$name"
+                val urls = when (name) {
+                    "chess.min.js" -> listOf(
+                        "https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"
+                    )
+                    else -> listOf(
+                        "https://github.com/nmrugg/stockfish.js/releases/download/v19.0.1/$name",
+                        "https://unpkg.com/stockfish@19.0.1/bin/$name",
+                        "https://cdn.jsdelivr.net/npm/stockfish@19.0.1/bin/$name"
+                    )
                 }
-                URL(url).openStream().use { input ->
-                    target.outputStream().use { output -> input.copyTo(output) }
+                var downloaded = false
+                val failures = mutableListOf<String>()
+                for (url in urls) {
+                    try {
+                        val connection = URL(url).openConnection()
+                        connection.setRequestProperty("User-Agent", "ChessTrainer-Android-Build")
+                        connection.connectTimeout = 20000
+                        connection.readTimeout = 60000
+                        connection.getInputStream().use { input ->
+                            target.outputStream().use { output -> input.copyTo(output) }
+                        }
+                        if (target.length() > 0L) {
+                            downloaded = true
+                            break
+                        }
+                    } catch (error: Exception) {
+                        target.delete()
+                        failures.add("$url: ${error.message}")
+                    }
+                }
+                if (!downloaded) {
+                    throw GradleException("Could not download $name. Tried: " + failures.joinToString(" | "))
                 }
             }
         }
