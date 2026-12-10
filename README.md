@@ -13,7 +13,7 @@ Android-приложение для самостоятельной практи�
 
 ## Сборка APK
 GitHub Actions автоматически собирает debug APK при push в ветку `chess-trainer`.
-Открой вкладку Actions, дождись успешного workflow **Build Android APK**, затем скачай artifact `chess-trainer-debug-apk`.
+Открой вкладку Actions, дождись успешного workflow **Build Android APK**, затем скачай artifact `chess-trainer-debug-apk` или APK из GitHub Releases.
 
 Для установки debug APK включи разрешение установки приложений из выбранного источника на Android.
 
