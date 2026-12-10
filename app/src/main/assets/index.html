@@ -83,18 +83,18 @@ function initEngine(){
  }catch(e){document.getElementById('engineStatus').textContent='Ошибка запуска движка';}
 }
 function handleEngineMessage(raw){
- raw.split(/\\r?\\n/).forEach(line=>{
+ raw.split(/\r?\n/).forEach(line=>{
   if(line==='uciok'){engineWorker.postMessage('isready');return}
   if(line==='readyok'){engineReady=true;document.getElementById('engineStatus').textContent='Stockfish 19 · готов к анализу';processEngineQueue();return}
   if(!activeEngineJob)return;
-  let cp=line.match(/score cp (-?\\d+)/),mate=line.match(/score mate (-?\\d+)/);
+  let cp=line.match(/score cp (-?\d+)/),mate=line.match(/score mate (-?\d+)/);
   if(cp)activeEngineScore={cp:Number(cp[1]),mate:null};
   if(mate)activeEngineScore={cp:null,mate:Number(mate[1])};
-  let depth=line.match(/\\bdepth (\\d+)/);if(depth)activeEngineJob.depth=Math.max(activeEngineJob.depth||0,Number(depth[1]));
+  let depth=line.match(/\bdepth (\d+)/);if(depth)activeEngineJob.depth=Math.max(activeEngineJob.depth||0,Number(depth[1]));
   if(line.startsWith('bestmove ')){
    const job=activeEngineJob,score=activeEngineScore;
    activeEngineJob=null;activeEngineScore=null;
-   job.done({score,bestmove:line.split(/\\s+/)[1],depth:job.depth||0});
+   job.done({score,bestmove:line.split(/\s+/)[1],depth:job.depth||0});
    processEngineQueue();
   }
  });
